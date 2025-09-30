@@ -29,7 +29,7 @@ manifest.version = pkg.version;
 
 writeFileSync('./manifest.json', JSON.stringify(manifest, null, 2));
 
-// Create .mcpb file
+// Create .mcpb file, its just an archive
 const outputName = `${serverSlug}.mcpb`;
 const output = createWriteStream(outputName);
 const archive = archiver('zip', { zlib: { level: 9 } });
@@ -47,7 +47,6 @@ archive.on('error', (err) => {
 
 archive.pipe(output);
 
-// Add files
 archive.file('manifest.json', { name: 'manifest.json' });
 archive.file('index.js', { name: 'index.js' });
 archive.file('spec.md', { name: 'spec.md' });

@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 import { existsSync, writeFileSync, readFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import { execSync } from 'child_process';
 
 const command = process.argv[2];
 
 if (command === 'init') {
-  // Initialize a new MCP server project
   const targetDir = process.argv[3] || '.';
 
   console.log(`Initializing md2mcp project in ${targetDir}...`);
@@ -15,7 +13,6 @@ if (command === 'init') {
     mkdirSync(targetDir, { recursive: true });
   }
 
-  // Create spec.md
   const specPath = join(targetDir, 'spec.md');
   if (existsSync(specPath)) {
     console.error('Error: spec.md already exists');

@@ -6,19 +6,30 @@ Turn Markdown into **static** MCP servers - zero config, zero code.
 
 ## Quick Start
 
-**With npx (easiest):**
+**Super quick (no installation):**
 ```bash
-npx md2mcp init my-server
+npx github:mattiaslinholm/md2mcp serve my-docs.md
+```
+
+**Create a new project:**
+```bash
+npx github:mattiaslinholm/md2mcp init my-server
 cd my-server
 npm install
 npm run build
 ```
 
-**Or clone this repo:**
-1. Edit `spec.md` - Define your static tools
-2. `npm install`
-3. `npm run build`
-4. Drag & drop the `.mcpb` file into Claude Desktop
+**For Claude Desktop/Code config:**
+```json
+{
+  "mcpServers": {
+    "my-docs": {
+      "command": "npx",
+      "args": ["github:mattiaslinholm/md2mcp", "serve", "/absolute/path/to/my-docs.md"]
+    }
+  }
+}
+```
 
 Done! 🎉
 
@@ -48,13 +59,13 @@ Another tool description
 Another response
 ```
 
-That's it! No code, no TypeScript, no complexity.
+That's it!
 
 ## Commands
 
 ```bash
 npm start           # Run with stdio (for testing)
-npm run start:http  # Run as HTTP server on port 3000
+npm run start:http  # Run as HTTP server on port 3005
 npm run build       # Create .mcpb bundle
 ```
 
