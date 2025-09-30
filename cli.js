@@ -61,17 +61,31 @@ Edit spec.md to add your own static tools!
     description: 'My MCP server',
     type: 'module',
     scripts: {
-      build: 'md2mcp build',
-      start: 'md2mcp start',
-      'start:http': 'md2mcp start --http'
+      build: 'node build.js',
+      start: 'node index.js',
+      'start:http': 'MCP_TRANSPORT=http node index.js'
     },
     dependencies: {
-      'md2mcp': '^0.0.1'
+      '@modelcontextprotocol/sdk': '^1.18.2',
+      'express': '^5.1.0',
+      'archiver': '^7.0.1'
     }
   };
 
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
   console.log('✓ Created package.json');
+
+  // Copy server files from this package
+  const thisDir = new URL('.', import.meta.url).pathname;
+  const filesToCopy = ['index.js', 'build.js', 'manifest.json'];
+
+  for (const file of filesToCopy) {
+    const source = join(thisDir, file);
+    const dest = join(targetDir, file);
+    const content = readFileSync(source, 'utf-8');
+    writeFileSync(dest, content);
+  }
+  console.log('✓ Created server files');
 
   console.log('\nNext steps:');
   console.log('  1. cd ' + targetDir);
@@ -85,13 +99,34 @@ Edit spec.md to add your own static tools!
   import('./build.js');
 
 } else if (command === 'start') {
-  // Start the server
+  // Start the server (for local dev)
   const isHttp = process.argv.includes('--http');
 
   if (isHttp) {
     process.env.MCP_TRANSPORT = 'http';
   }
 
+  import('./index.js');
+
+} else if (command === 'serve') {
+  // Serve a spec.md file directly
+  const specFile = process.argv[3];
+
+  if (!specFile) {
+    console.error('Error: Please provide a spec.md file');
+    console.error('Usage: md2mcp serve <spec.md>');
+    process.exit(1);
+  }
+
+  if (!existsSync(specFile)) {
+    console.error(`Error: File not found: ${specFile}`);
+    process.exit(1);
+  }
+
+  // Set the spec file path for the server to use
+  process.env.MD2MCP_SPEC_FILE = specFile;
+
+  // Start the server
   import('./index.js');
 
 } else {
@@ -102,12 +137,26 @@ Create MCP servers that return predefined text responses.
 Perfect for: documentation, templates, snippets, help text, or any fixed content.
 
 Usage:
+  npx md2mcp serve <spec.md>   Run server directly with a spec file
   npx md2mcp init [directory]  Initialize a new static MCP server
   npx md2mcp build             Build .mcpb bundle
   npx md2mcp start             Start server (stdio mode)
   npx md2mcp start --http      Start server (HTTP mode)
 
-Example:
+Quick start (no setup needed):
+  npx md2mcp serve my-docs.md
+
+For Claude Desktop/Code config:
+  {
+    "mcpServers": {
+      "my-docs": {
+        "command": "npx",
+        "args": ["md2mcp", "serve", "/absolute/path/to/my-docs.md"]
+      }
+    }
+  }
+
+Full project setup:
   npx md2mcp init my-docs-server
   cd my-docs-server
   npm install

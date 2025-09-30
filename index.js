@@ -77,8 +77,10 @@ function parseMarkdown(filePath) {
   return { serverName, serverDescription, tools };
 }
 
-// Parse spec.md (use absolute path based on script location)
-const specPath = join(__dirname, 'spec.md');
+// Parse spec.md (use env variable if provided, otherwise local spec.md)
+const specPath = process.env.MD2MCP_SPEC_FILE
+  ? process.env.MD2MCP_SPEC_FILE
+  : join(__dirname, 'spec.md');
 const spec = parseMarkdown(specPath);
 
 // Create MCP server

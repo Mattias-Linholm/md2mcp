@@ -28,9 +28,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/md2mcp"
+    "url": "https://github.com/mattiaslinholm/md2mcp"
   },
-  "author": "Your Name",
+  "author": "Mattias Linholm",
   "license": "MIT",
   "engines": {
     "node": ">=18.19.0"

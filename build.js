@@ -38,6 +38,7 @@ output.on('close', () => {
   console.log(`✓ Created ${outputName} (${(archive.pointer() / 1024 / 1024).toFixed(2)} MB)`);
   console.log(`  Server: ${serverName}`);
   console.log(`\nDrag and drop this file into Claude Desktop to install!`);
+  console.log(`\nOr run with: node index.js - for stdio, (MCP_TRANSPORT=http node index.js) for http transport`);
 });
 
 archive.on('error', (err) => {
