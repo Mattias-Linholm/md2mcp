@@ -1,149 +1,57 @@
 # md2mcp
 
-A Model Context Protocol (MCP) server built with mcp-framework.
+Turn a simple Markdown file into an MCP server - zero config, zero complexity.
 
 ## Quick Start
 
+1. **Edit `spec.md`** - Define your tools in plain markdown
+2. **Install dependencies** - `npm install`
+3. **Build** - `npm run build`
+4. **Drag & drop** `md2mcp.mcpb` into Claude Desktop
+
+Done! 🎉
+
+## Markdown Format (`spec.md`)
+
+```markdown
+# Your Server Name
+
+Brief description of your server
+
+## tool name
+
+Description of what this tool does
+
+**returns:**
+
+The text response from this tool
+
+## another tool
+
+Another tool description
+
+**returns:**
+
+Another response
+```
+
+That's it! No code, no TypeScript, no complexity.
+
+## Commands
+
 ```bash
-# Install dependencies
-npm install
-
-# Build the project
-npm run build
-
+npm start           # Run with stdio (for testing)
+npm run start:http  # Run as HTTP server on port 3000
+npm run build       # Create .mcpb bundle
 ```
 
-## Project Structure
+## How It Works
 
-```
-md2mcp/
-├── src/
-│   ├── tools/        # MCP Tools
-│   │   └── ExampleTool.ts
-│   └── index.ts      # Server entry point
-├── package.json
-└── tsconfig.json
-```
+1. Your markdown is parsed at runtime
+2. Tools are registered dynamically
+3. No compilation needed - pure JavaScript
+4. Single dependency: `@modelcontextprotocol/sdk`
 
-## Adding Components
+## Example
 
-The project comes with an example tool in `src/tools/ExampleTool.ts`. You can add more tools using the CLI:
-
-```bash
-# Add a new tool
-mcp add tool my-tool
-
-# Example tools you might create:
-mcp add tool data-processor
-mcp add tool api-client
-mcp add tool file-handler
-```
-
-## Tool Development
-
-Example tool structure:
-
-```typescript
-import { MCPTool } from "mcp-framework";
-import { z } from "zod";
-
-interface MyToolInput {
-  message: string;
-}
-
-class MyTool extends MCPTool<MyToolInput> {
-  name = "my_tool";
-  description = "Describes what your tool does";
-
-  schema = {
-    message: {
-      type: z.string(),
-      description: "Description of this input parameter",
-    },
-  };
-
-  async execute(input: MyToolInput) {
-    // Your tool logic here
-    return `Processed: ${input.message}`;
-  }
-}
-
-export default MyTool;
-```
-
-## Publishing to npm
-
-1. Update your package.json:
-   - Ensure `name` is unique and follows npm naming conventions
-   - Set appropriate `version`
-   - Add `description`, `author`, `license`, etc.
-   - Check `bin` points to the correct entry file
-
-2. Build and test locally:
-   ```bash
-   npm run build
-   npm link
-   md2mcp  # Test your CLI locally
-   ```
-
-3. Login to npm (create account if necessary):
-   ```bash
-   npm login
-   ```
-
-4. Publish your package:
-   ```bash
-   npm publish
-   ```
-
-After publishing, users can add it to their claude desktop client (read below) or run it with npx
-```
-
-## Using with Claude Desktop
-
-### Local Development
-
-Add this configuration to your Claude Desktop config file:
-
-**MacOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows**: `%APPDATA%/Claude/claude_desktop_config.json`
-
-```json
-{
-  "mcpServers": {
-    "md2mcp": {
-      "command": "node",
-      "args":["/absolute/path/to/md2mcp/dist/index.js"]
-    }
-  }
-}
-```
-
-### After Publishing
-
-Add this configuration to your Claude Desktop config file:
-
-**MacOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows**: `%APPDATA%/Claude/claude_desktop_config.json`
-
-```json
-{
-  "mcpServers": {
-    "md2mcp": {
-      "command": "npx",
-      "args": ["md2mcp"]
-    }
-  }
-}
-```
-
-## Building and Testing
-
-1. Make changes to your tools
-2. Run `npm run build` to compile
-3. The server will automatically load your tools on startup
-
-## Learn More
-
-- [MCP Framework Github](https://github.com/QuantGeekDev/mcp-framework)
-- [MCP Framework Docs](https://mcp-framework.com)
+See `spec.md` for a working example server with a ping tool.

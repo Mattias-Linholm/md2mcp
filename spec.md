@@ -1,16 +1,11 @@
-# server name
+# example server
 
-server description
-can be multiline
+Just an example server to test out the functionality
 
-## tool name
-description of the tool
-also can be multiliine
+## ping tool
+
+Simple tool to ping test the connection to the mcp server
+
 **returns:**
-text to be returned by the tool
-can also be multiline
 
-## another tool
-another description
-**returns:**
-the output of this tool
+Pong

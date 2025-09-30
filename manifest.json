@@ -1,26 +1,21 @@
 {
   "manifest_version": "0.1",
-  "name": "md2mcp",
+  "name": "example-server",
   "version": "0.0.1",
-  "description": "md2mcp MCP server",
+  "description": "example server",
   "author": {
-    "name": "mattias"
+    "name": "Your Name"
   },
   "server": {
     "type": "node",
-    "entry_point": "dist/index.js",
+    "entry_point": "index.js",
     "mcp_config": {
       "command": "node",
       "args": [
-        "${__dirname}/dist/index.js"
+        "${__dirname}/index.js"
       ],
       "env": {}
     }
   },
-  "tools": [
-    {
-      "name": "Example"
-    }
-  ],
   "license": "MIT"
 }

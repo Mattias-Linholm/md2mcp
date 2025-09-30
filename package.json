@@ -1,27 +1,28 @@
 {
   "name": "md2mcp",
   "version": "0.0.1",
-  "description": "md2mcp MCP server",
+  "description": "Markdown to MCP server converter",
   "type": "module",
   "bin": {
-    "md2mcp": "./dist/index.js"
+    "md2mcp": "./index.js"
   },
   "files": [
-    "dist"
+    "index.js",
+    "spec.md"
   ],
   "scripts": {
-    "build": "tsc && mcp-build",
-    "watch": "tsc --watch",
-    "start": "node dist/index.js"
-  },
-  "dependencies": {
-    "mcp-framework": "^0.2.2"
-  },
-  "devDependencies": {
-    "@types/node": "^20.11.24",
-    "typescript": "^5.3.3"
+    "start": "node index.js",
+    "start:http": "MCP_TRANSPORT=http node index.js",
+    "build": "node build.js"
   },
   "engines": {
     "node": ">=18.19.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.18.2",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "archiver": "^7.0.1"
   }
 }
