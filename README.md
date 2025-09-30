@@ -1,15 +1,28 @@
 # md2mcp
 
-Turn a simple Markdown file into an MCP server - zero config, zero complexity.
+Turn Markdown into **static** MCP servers - zero config, zero code.
+
+**Perfect for:** Documentation, templates, code snippets, help text, or any predefined content you want Claude to access.
 
 ## Quick Start
 
-1. **Edit `spec.md`** - Define your tools in plain markdown
-2. **Install dependencies** - `npm install`
-3. **Build** - `npm run build`
-4. **Drag & drop** `md2mcp.mcpb` into Claude Desktop
+**With npx (easiest):**
+```bash
+npx md2mcp init my-server
+cd my-server
+npm install
+npm run build
+```
+
+**Or clone this repo:**
+1. Edit `spec.md` - Define your static tools
+2. `npm install`
+3. `npm run build`
+4. Drag & drop the `.mcpb` file into Claude Desktop
 
 Done! 🎉
+
+> **Note:** This creates **STATIC** servers. All responses are predefined text in `spec.md`. For dynamic servers (API calls, computations, etc.), use the [@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/typescript-sdk) directly.
 
 ## Markdown Format (`spec.md`)
 

@@ -1,28 +1,43 @@
 {
   "name": "md2mcp",
   "version": "0.0.1",
-  "description": "Markdown to MCP server converter",
+  "description": "Turn Markdown into static MCP servers - zero config, zero code",
   "type": "module",
   "bin": {
-    "md2mcp": "./index.js"
+    "md2mcp": "./cli.js"
   },
   "files": [
+    "cli.js",
     "index.js",
-    "spec.md"
+    "build.js",
+    "spec.md",
+    "manifest.json"
   ],
   "scripts": {
-    "start": "node index.js",
-    "start:http": "MCP_TRANSPORT=http node index.js",
-    "build": "node build.js"
+    "start": "node cli.js start",
+    "start:http": "node cli.js start --http",
+    "build": "node cli.js build"
   },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "ai",
+    "markdown",
+    "server"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/md2mcp"
+  },
+  "author": "Your Name",
+  "license": "MIT",
   "engines": {
     "node": ">=18.19.0"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.18.2",
-    "express": "^5.1.0"
-  },
-  "devDependencies": {
+    "express": "^5.1.0",
     "archiver": "^7.0.1"
   }
 }
