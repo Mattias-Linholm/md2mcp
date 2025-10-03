@@ -1,9 +1,39 @@
 #!/usr/bin/env node
-import { createWriteStream, readFileSync, writeFileSync } from 'fs';
-import archiver from 'archiver';
+import { mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync } from 'fs';
+import { join, resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Parse command line arguments
+function parseArgs() {
+  const args = process.argv.slice(2);
+  const options = {
+    spec: './spec.md',
+    output: './dist'
+  };
+
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--spec' && args[i + 1]) {
+      options.spec = args[i + 1];
+      i++;
+    } else if (args[i] === '--output' && args[i + 1]) {
+      options.output = args[i + 1];
+      i++;
+    }
+  }
+
+  return options;
+}
 
 // Parse spec.md to get server name
 function parseSpecName(filePath) {
+  if (!existsSync(filePath)) {
+    console.error(`Error: Spec file not found: ${filePath}`);
+    process.exit(1);
+  }
+
   const content = readFileSync(filePath, 'utf-8');
   const lines = content.split('\n');
 
@@ -16,41 +46,51 @@ function parseSpecName(filePath) {
   return 'md2mcp-server';
 }
 
-const serverName = parseSpecName('./spec.md');
-const serverSlug = serverName.toLowerCase().replace(/\s+/g, '-');
+const options = parseArgs();
+const outputDir = resolve(options.output);
+const serverName = parseSpecName(options.spec);
 
-// Update manifest.json with server name
-const manifest = JSON.parse(readFileSync('./manifest.json', 'utf-8'));
-const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
+// Create output directory
+mkdirSync(outputDir, { recursive: true });
 
-manifest.name = serverSlug;
-manifest.description = serverName;
-manifest.version = pkg.version;
+// Copy index.js
+const indexSource = join(__dirname, 'index.js');
+const indexDest = join(outputDir, 'index.js');
+copyFileSync(indexSource, indexDest);
 
-writeFileSync('./manifest.json', JSON.stringify(manifest, null, 2));
+// Copy spec file as spec.md
+const specDest = join(outputDir, 'spec.md');
+copyFileSync(resolve(options.spec), specDest);
 
-// Create .mcpb file, its just an archive
-const outputName = `${serverSlug}.mcpb`;
-const output = createWriteStream(outputName);
-const archive = archiver('zip', { zlib: { level: 9 } });
+// Create package.json with runtime dependencies only
+const pkg = {
+  name: serverName.toLowerCase().replace(/\s+/g, '-'),
+  version: '1.0.0',
+  type: 'module',
+  description: serverName,
+  main: 'index.js',
+  bin: {
+    [serverName.toLowerCase().replace(/\s+/g, '-')]: './index.js'
+  },
+  scripts: {
+    start: 'node index.js',
+    'start:http': 'MCP_TRANSPORT=http node index.js'
+  },
+  dependencies: {
+    '@modelcontextprotocol/sdk': '^1.18.2',
+    'express': '^5.1.0'
+  },
+  engines: {
+    node: '>=18.19.0'
+  }
+};
 
-output.on('close', () => {
-  console.log(`✓ Created ${outputName} (${(archive.pointer() / 1024 / 1024).toFixed(2)} MB)`);
-  console.log(`  Server: ${serverName}`);
-  console.log(`\nDrag and drop this file into Claude Desktop to install!`);
-  console.log(`\nOr run with: node index.js - for stdio, (MCP_TRANSPORT=http node index.js) for http transport`);
-});
+const pkgPath = join(outputDir, 'package.json');
+writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
-archive.on('error', (err) => {
-  throw err;
-});
-
-archive.pipe(output);
-
-archive.file('manifest.json', { name: 'manifest.json' });
-archive.file('index.js', { name: 'index.js' });
-archive.file('spec.md', { name: 'spec.md' });
-archive.file('package.json', { name: 'package.json' });
-archive.directory('node_modules/', 'node_modules');
-
-archive.finalize();
+console.log(`✓ Built ${serverName} to ${outputDir}`);
+console.log(`  Files: index.js, spec.md, package.json`);
+console.log(`\nNext steps:`);
+console.log(`  1. cd ${outputDir}`);
+console.log(`  2. npm install (or bun install)`);
+console.log(`  3. node index.js`);

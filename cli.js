@@ -92,12 +92,28 @@ Edit spec.md to add your own static tools!
   console.log('  5. Drag the .mcpb file into Claude Desktop\n');
 
 } else if (command === 'build') {
-  // Build the .mcpb bundle
+  // Build the project (output runnable files)
   import('./build.js');
+
+} else if (command === 'pack') {
+  // Pack the .mcpb bundle
+  import('./pack.js');
 
 } else if (command === 'start') {
   // Start the server (for local dev)
-  const isHttp = process.argv.includes('--http');
+  const args = process.argv.slice(3);
+  const isHttp = args.includes('--http');
+
+  // Parse --spec flag
+  const specIndex = args.indexOf('--spec');
+  if (specIndex !== -1 && args[specIndex + 1]) {
+    const specFile = args[specIndex + 1];
+    if (!existsSync(specFile)) {
+      console.error(`Error: File not found: ${specFile}`);
+      process.exit(1);
+    }
+    process.env.SPEC_FILE = specFile;
+  }
 
   if (isHttp) {
     process.env.MCP_TRANSPORT = 'http';
@@ -107,11 +123,13 @@ Edit spec.md to add your own static tools!
 
 } else if (command === 'serve') {
   // Serve a spec.md file directly
-  const specFile = process.argv[3];
+  const args = process.argv.slice(3);
+  const specFile = args.find(arg => !arg.startsWith('--'));
+  const isHttp = args.includes('--http');
 
   if (!specFile) {
     console.error('Error: Please provide a spec.md file');
-    console.error('Usage: md2mcp serve <spec.md>');
+    console.error('Usage: md2mcp serve <spec.md> [--http]');
     process.exit(1);
   }
 
@@ -121,7 +139,11 @@ Edit spec.md to add your own static tools!
   }
 
   // Set the spec file path for the server to use
-  process.env.MD2MCP_SPEC_FILE = specFile;
+  process.env.SPEC_FILE = specFile;
+
+  if (isHttp) {
+    process.env.MCP_TRANSPORT = 'http';
+  }
 
   // Start the server
   import('./index.js');
@@ -134,11 +156,19 @@ Create MCP servers that return predefined text responses.
 Perfect for: documentation, templates, snippets, help text, or any fixed content.
 
 Usage:
-  npx md2mcp serve <spec.md>   Run server directly with a spec file
-  npx md2mcp init [directory]  Initialize a new static MCP server
-  npx md2mcp build             Build .mcpb bundle
-  npx md2mcp start             Start server (stdio mode)
-  npx md2mcp start --http      Start server (HTTP mode)
+  npx md2mcp serve <spec.md> [--http]    Run server directly with a spec file
+  npx md2mcp init [directory]            Initialize a new static MCP server
+  npx md2mcp build [options]             Build runnable server files
+  npx md2mcp pack [options]              Pack .mcpb bundle for distribution
+  npx md2mcp start [--spec <file>] [--http]  Start server
+
+Build/Pack Options:
+  --spec <file>     Specify markdown spec file (default: ./spec.md)
+  --output <dir>    Specify output directory (default: ./dist for build, . for pack)
+
+Start/Serve Options:
+  --spec <file>     Specify markdown spec file (for start command)
+  --http            Run in HTTP mode on port 3005 (default: stdio)
 
 Quick start (no setup needed):
   npx md2mcp serve my-docs.md

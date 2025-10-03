@@ -2,7 +2,7 @@
 
 Turn Markdown into **static** MCP servers - zero config, zero code.
 
-**Perfect for:** Documentation, templates, code snippets, help text, or any predefined content you want Claude to access.
+**Perfect for:** Documentation, templates, code snippets, help text, compliance rules, or any predefined content you want Claude to access.
 
 ## Quick Start
 
@@ -33,41 +33,84 @@ npm run build
 
 Done! 🎉
 
-> **Note:** This creates **STATIC** servers. All responses are predefined text in `spec.md`. For dynamic servers (API calls, computations, etc.), use the [@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/typescript-sdk) directly.
+> **Note:** This creates **STATIC** servers. All responses are predefined text in your markdown file. For dynamic servers (API calls, computations, etc.), use the [@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/typescript-sdk) directly.
 
-## Markdown Format (`spec.md`)
+## Markdown Format
+
+Create a markdown file (any name, e.g., `spec.md`, `compliance.md`, `docs.md`):
 
 ```markdown
 # Your Server Name
 
 Brief description of your server
 
-## tool name
+---
 
-Description of what this tool does
+## tool_name
 
-**returns:**
+Description of what this tool does and when to call it
 
-The text response from this tool
+### Response
 
-## another tool
+The text response that will be returned to the AI when this tool is called.
+
+This can be multi-line, include formatting, lists, etc.
+
+Write this as if you're giving instructions to the AI assistant.
+
+---
+
+## another_tool
 
 Another tool description
 
-**returns:**
+### Response
 
-Another response
+Another response with different instructions or content.
 ```
 
-That's it!
+**Key points:**
+- `# Title` - Server name (first heading)
+- `## tool_name` - Tool name (use underscores, lowercase)
+- Tool description - When should the AI call this tool?
+- `### Response` - The static text returned when tool is called
+- Write responses as instructions TO the AI, not responses FROM it
 
 ## Commands
 
 ```bash
-npm start           # Run with stdio (for testing)
-npm run start:http  # Run as HTTP server on port 3005
-npm run build       # Create .mcpb bundle
+# Development
+npx md2mcp serve my-spec.md          # Run server directly (any markdown file)
+npx md2mcp start                     # Run with stdio (uses ./spec.md)
+npx md2mcp start --http              # Run as HTTP server on port 3005
+
+# Building
+npx md2mcp build                     # Build to ./dist (uses ./spec.md)
+npx md2mcp build --spec compliance.md --output dist  # Custom spec and output
+
+# Packaging for distribution
+npx md2mcp pack                      # Create .mcpb bundle in current directory
+npx md2mcp pack --spec compliance.md --output releases  # Custom locations
 ```
+
+### Build vs Pack
+
+- **`build`** - Generates runnable server files (index.js, spec.md, package.json) to an output directory
+  - Use in monorepos/projects where you want to deploy the server
+  - Default output: `./dist`
+  - After build: `cd dist && npm install && node index.js`
+
+- **`pack`** - Creates a `.mcpb` bundle file for distribution
+  - Use when distributing servers to end users
+  - Bundles everything into a single `.mcpb` file
+  - Default output: current directory
+  - Users can drag-and-drop into Claude Desktop
+
+### Options
+
+Both `build` and `pack` support:
+- `--spec <file>` - Specify markdown file (default: `./spec.md`)
+- `--output <dir>` - Specify output directory (default: `./dist` for build, `.` for pack)
 
 ## How It Works
 

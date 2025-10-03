@@ -6,6 +6,6 @@ Just an example server to test out the functionality
 
 Simple tool to ping test the connection to the mcp server
 
-**returns:**
+### Response
 
 Pong

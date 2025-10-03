@@ -1,8 +1,8 @@
 {
   "manifest_version": "0.1",
-  "name": "md2mcp",
+  "name": "example-server",
   "version": "0.0.1",
-  "description": "Turn Markdown into static MCP servers",
+  "description": "example server",
   "author": {
     "name": "Mattias Linholm"
   },

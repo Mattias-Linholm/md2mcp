@@ -10,13 +10,15 @@
     "cli.js",
     "index.js",
     "build.js",
+    "pack.js",
     "spec.md",
     "manifest.json"
   ],
   "scripts": {
     "start": "node cli.js start",
     "start:http": "node cli.js start --http",
-    "build": "node cli.js build"
+    "build": "node cli.js build",
+    "pack": "node cli.js pack"
   },
   "keywords": [
     "mcp",
