@@ -165,6 +165,7 @@ Usage:
 Build/Pack Options:
   --spec <file>     Specify markdown spec file (default: ./spec.md)
   --output <dir>    Specify output directory (default: ./dist for build, . for pack)
+  --silent          Suppress build output (useful in monorepos/CI)
 
 Start/Serve Options:
   --spec <file>     Specify markdown spec file (for start command)

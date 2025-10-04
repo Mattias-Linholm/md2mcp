@@ -11,7 +11,8 @@ function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
     spec: './spec.md',
-    output: './dist'
+    output: './dist',
+    silent: false
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -21,6 +22,8 @@ function parseArgs() {
     } else if (args[i] === '--output' && args[i + 1]) {
       options.output = args[i + 1];
       i++;
+    } else if (args[i] === '--silent') {
+      options.silent = true;
     }
   }
 
@@ -96,10 +99,12 @@ const pkg = {
 const pkgPath = join(outputDir, 'package.json');
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
-const manifestCopied = existsSync(join(outputDir, 'manifest.json'));
-console.log(`✓ Built ${serverName} to ${outputDir}`);
-console.log(`  Files: index.js, spec.md, package.json${manifestCopied ? ', manifest.json' : ''}`);
-console.log(`\nNext steps:`);
-console.log(`  1. cd ${outputDir}`);
-console.log(`  2. npm install (or bun install)`);
-console.log(`  3. node index.js`);
+if (!options.silent) {
+  const manifestCopied = existsSync(join(outputDir, 'manifest.json'));
+  console.log(`✓ Built ${serverName} to ${outputDir}`);
+  console.log(`  Files: index.js, spec.md, package.json${manifestCopied ? ', manifest.json' : ''}`);
+  console.log(`\nNext steps:`);
+  console.log(`  1. cd ${outputDir}`);
+  console.log(`  2. npm install (or bun install)`);
+  console.log(`  3. node index.js`);
+}

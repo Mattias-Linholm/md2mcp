@@ -111,6 +111,7 @@ npx md2mcp pack --spec compliance.md --output releases  # Custom locations
 Both `build` and `pack` support:
 - `--spec <file>` - Specify markdown file (default: `./spec.md`)
 - `--output <dir>` - Specify output directory (default: `./dist` for build, `.` for pack)
+- `--silent` - Suppress build output (useful in monorepos/CI pipelines)
 
 ## How It Works
 
