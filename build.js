@@ -62,6 +62,14 @@ copyFileSync(indexSource, indexDest);
 const specDest = join(outputDir, 'spec.md');
 copyFileSync(resolve(options.spec), specDest);
 
+// Copy manifest.json if it exists in the spec directory
+const specDir = dirname(resolve(options.spec));
+const manifestSource = join(specDir, 'manifest.json');
+if (existsSync(manifestSource)) {
+  const manifestDest = join(outputDir, 'manifest.json');
+  copyFileSync(manifestSource, manifestDest);
+}
+
 // Create package.json with runtime dependencies only
 const pkg = {
   name: serverName.toLowerCase().replace(/\s+/g, '-'),
@@ -88,8 +96,9 @@ const pkg = {
 const pkgPath = join(outputDir, 'package.json');
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
+const manifestCopied = existsSync(join(outputDir, 'manifest.json'));
 console.log(`✓ Built ${serverName} to ${outputDir}`);
-console.log(`  Files: index.js, spec.md, package.json`);
+console.log(`  Files: index.js, spec.md, package.json${manifestCopied ? ', manifest.json' : ''}`);
 console.log(`\nNext steps:`);
 console.log(`  1. cd ${outputDir}`);
 console.log(`  2. npm install (or bun install)`);
